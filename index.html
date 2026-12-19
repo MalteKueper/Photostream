@@ -40,7 +40,17 @@ main>aside,main>article{display:flex;flex-direction:column;min-height:0;min-widt
 .side .mini.side-drop-before::before{left:-3px}.side .mini.side-drop-after::after{right:-3px}
 .side-actions{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px;cursor:default}
 .mini .side-actions button{flex:1 1 17px;min-width:0;padding:3px 0;font-size:12px;line-height:1.15}
- </style><header><strong>PhotoStream <small class="muted">Web 0.4.5</small></strong><button id="reset" style="color:#ffaaaa" disabled>Neues Projekt</button><button id="settings">Gestaltung</button><button id="save">Projekt sichern</button><button id="exportShow">Vortrag exportieren</button><button id="load">Projekt öffnen</button><button id="play">▶ Präsentieren</button></header><main><aside><div class="editor-toolbar"><div class="tabs"><button id="cam">Kamera</button><button id="phone">Handy</button></div><div class="tools"><button id="files">+ Dateien</button><button id="folder">+ Ordner</button><select id="sort" aria-label="Medien sortieren"><option value="capture">Aufnahmedatum</option><option value="name">Dateiname</option><option value="date">Dateidatum</option></select></div><div class="tools"><button id="addMain">Zum Hauptfilm</button><button id="addSide">Zur Side Story</button></div><label class="editor-zoom"><span>Vorschaubilder</span><input id="librarySize" type="range" min="55" max="200" value="95" step="5" aria-label="Größe der Vorschaubilder"></label><div class="muted">Mehrfachauswahl durch Antippen; alternativ ziehen.</div><div id="status"></div></div><div class="editor-scroll" id="libraryScroll"><div class="library" id="library"></div></div></aside><article><div class="editor-toolbar"><h3>Hauptfilm ↓</h3><label class="editor-zoom"><span>Film-Größe</span><input id="filmSize" type="range" min="45" max="360" value="150" step="5" aria-label="Vorschaugröße im Hauptfilm"></label><div class="muted">Medien zwischen Bildern einfügen oder in eine Side Story ziehen.</div></div><div class="editor-scroll" id="timelineScroll"><div id="timeline"></div><button class="drop" id="end">+ Am Ende hinzufügen</button></div></article></main><input id="pick" type="file" multiple accept="image/*,video/*,.heic,.heif" hidden><input id="dir" type="file" multiple webkitdirectory hidden><input id="project" type="file" accept=".json" hidden><dialog id="style"><h3>Globale Gestaltung</h3><label>Hintergrund <input id="bg" type="color"></label><label>Rahmenfarbe <input id="border" type="color"></label><label>Rahmenbreite <input id="bw" type="range" min="0" max="12"></label><label>Filmstreifenbreite (%) <input id="sw" type="range" min="20" max="40"></label><label>Animation (Sekunden) <input id="speed" type="range" min="0.3" max="2" step="0.1"></label><label>Nach Side Story <select id="advance"><option value="return">Zum selben Bild zurück</option><option value="next">Direkt zum nächsten Bild</option></select></label><button id="closeStyle">Fertig</button></dialog><dialog id="exportDialog"><h3>Vortrag exportieren</h3><label>Format <select id="exportMode"><option value="html">HTML – optimiert</option><option value="zip">ZIP – Originalqualität</option></select></label><label>Maximale Bildfläche <select id="exportRes"><option value="3840">4K (3840 × 2160)</option><option value="2560">QHD (2560 × 1440)</option><option value="1920">Full HD (1920 × 1080)</option></select></label><label>JPEG-Qualität <input id="exportQuality" type="range" min="60" max="100" value="90"><span id="qualityValue">90 %</span></label><p class="muted">Auflösung und Qualität gelten nur für HTML. Videos bleiben unverändert. Originaldateien bleiben erhalten.</p><p id="exportProgress" role="status"></p><button id="exportCancel">Abbrechen</button> <button id="exportGo">Export starten</button></dialog><div id="show"><div id="track"></div><div id="story" class="story"></div><div id="nav"><button id="prev">↑</button><button id="next">↓</button><button id="full">⛶</button><button id="exit">✕</button></div></div><script>
+
+/* Read-only source connection and storage maintenance, editor only. */
+.folder-sync{display:flex;align-items:center;gap:7px;margin:3px 0 7px;padding:5px 0;border-top:1px solid #444;border-bottom:1px solid #444}
+.folder-sync>div{flex:1;min-width:0}.folder-sync button{flex:0 0 auto;font-size:21px;line-height:1;padding:6px 9px}
+.folder-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.folder-meta,.folder-note{font-size:11px;color:#b8bdc7;line-height:1.3}
+.folder-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.folder-note[hidden]{display:none}
+.source-notice{display:block;font-size:10px;font-weight:600;color:#ffd2d2;background:#793e44;border-radius:4px;padding:3px 4px;line-height:1.2;overflow-wrap:anywhere;margin:2px 3px}
+#storageDialog{width:min(440px,90vw);max-height:90dvh;overflow:auto}#storageDialog h3{margin-top:0}
+.storage-stats{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:12px 0}.storage-stats dt{color:#c8cbd0}.storage-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.storage-actions{display:grid;gap:7px;margin:12px 0}.storage-actions button{text-align:left}.storage-message{font-size:13px;line-height:1.4;min-height:1em;color:#d4e5f7}
+ </style><header><strong>PhotoStream <small class="muted">Web 0.4.6</small></strong><button id="reset" style="color:#ffaaaa" disabled>Neues Projekt</button><button id="storage">Speicher</button><button id="settings">Gestaltung</button><button id="save">Projekt sichern</button><button id="exportShow">Vortrag exportieren</button><button id="load">Projekt öffnen</button><button id="play">▶ Präsentieren</button></header><main><aside><div class="editor-toolbar"><div class="tabs"><button id="cam">Kamera</button><button id="phone">Handy</button></div><div class="tools"><button id="files">+ Dateien</button><button id="folder">+ Ordner</button><select id="sort" aria-label="Medien sortieren"><option value="capture">Aufnahmedatum</option><option value="name">Dateiname</option><option value="date">Dateidatum</option></select></div><div class="folder-sync"><button id="refreshFolder" aria-label="Ordner aktualisieren" title="Ordner aktualisieren">↻</button><div><div id="folderName" class="folder-name">Kein Ordner verknüpft</div><div id="folderMeta" class="folder-meta"></div><div id="folderNote" class="folder-note" role="status" hidden></div></div></div><div class="tools"><button id="addMain">Zum Hauptfilm</button><button id="addSide">Zur Side Story</button></div><label class="editor-zoom"><span>Vorschaubilder</span><input id="librarySize" type="range" min="55" max="200" value="95" step="5" aria-label="Größe der Vorschaubilder"></label><div class="muted">Mehrfachauswahl durch Antippen; alternativ ziehen.</div><div id="status"></div></div><div class="editor-scroll" id="libraryScroll"><div class="library" id="library"></div></div></aside><article><div class="editor-toolbar"><h3>Hauptfilm ↓</h3><label class="editor-zoom"><span>Film-Größe</span><input id="filmSize" type="range" min="45" max="360" value="150" step="5" aria-label="Vorschaugröße im Hauptfilm"></label><div class="muted">Medien zwischen Bildern einfügen oder in eine Side Story ziehen.</div></div><div class="editor-scroll" id="timelineScroll"><div id="timeline"></div><button class="drop" id="end">+ Am Ende hinzufügen</button></div></article></main><input id="pick" type="file" multiple accept="image/*,video/*,.heic,.heif" hidden><input id="dir" type="file" multiple webkitdirectory hidden><input id="project" type="file" accept=".json" hidden><dialog id="style"><h3>Globale Gestaltung</h3><label>Hintergrund <input id="bg" type="color"></label><label>Rahmenfarbe <input id="border" type="color"></label><label>Rahmenbreite <input id="bw" type="range" min="0" max="12"></label><label>Filmstreifenbreite (%) <input id="sw" type="range" min="20" max="40"></label><label>Animation (Sekunden) <input id="speed" type="range" min="0.3" max="2" step="0.1"></label><label>Nach Side Story <select id="advance"><option value="return">Zum selben Bild zurück</option><option value="next">Direkt zum nächsten Bild</option></select></label><button id="closeStyle">Fertig</button></dialog><dialog id="exportDialog"><h3>Vortrag exportieren</h3><label>Format <select id="exportMode"><option value="html">HTML – optimiert</option><option value="zip">ZIP – Originalqualität</option></select></label><label>Maximale Bildfläche <select id="exportRes"><option value="3840">4K (3840 × 2160)</option><option value="2560">QHD (2560 × 1440)</option><option value="1920">Full HD (1920 × 1080)</option></select></label><label>JPEG-Qualität <input id="exportQuality" type="range" min="60" max="100" value="90"><span id="qualityValue">90 %</span></label><p class="muted">Auflösung und Qualität gelten nur für HTML. Videos bleiben unverändert. Originaldateien bleiben erhalten.</p><p id="exportProgress" role="status"></p><button id="exportCancel">Abbrechen</button> <button id="exportGo">Export starten</button></dialog><dialog id="storageDialog"><h3>Speicherverwaltung</h3><dl class="storage-stats"><dt>Importierte Medien</dt><dd id="storageTotal">0</dd><dt>Im Vortrag verwendet</dt><dd id="storageUsed">0</dd><dt>Nicht verwendet</dt><dd id="storageUnused">0</dd><dt>Mediendaten</dt><dd id="storageBytes">0 B</dd><dt>Davon nicht verwendet</dt><dd id="storageUnusedBytes">0 B</dd><dt>Vom erneuten Import ausgenommen</dt><dd id="storageIgnored">0</dd></dl><p class="muted">Nur lokale PhotoStream-Kopien. Originaldateien und verwendete Vortragsinhalte bleiben erhalten.</p><div class="storage-actions"><button id="cleanDuplicates">Duplikate erkennen und bereinigen</button><button id="cleanUnused">Nicht verwendete Medien entfernen</button><button id="restoreIgnored">Entfernte Ordnerdateien erneut zulassen</button></div><p id="storageMessage" class="storage-message" role="status"></p><button id="closeStorage">Fertig</button></dialog><div id="show"><div id="track"></div><div id="story" class="story"></div><div id="nav"><button id="prev">↑</button><button id="next">↓</button><button id="full">⛶</button><button id="exit">✕</button></div></div><script>
 const $=id=>document.getElementById(id);let media=[],scenes=[],style={bg:'#101010',border:'#eeeae1',bw:3,sw:29,speed:1,advance:'return'},tab='cam',selected=new Set(),current=-1,db,urls=new Map(),steps=[],pos=0,active=false;const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);const get=id=>media.find(m=>m.id===id);function url(m){if(!urls.has(m.id))urls.set(m.id,URL.createObjectURL(m.blob));return urls.get(m.id)}// Capture dates are read locally from the original imported Blob, never from its filename.
 const CAPTURE_CACHE_VERSION=1, META_LIMIT=2097152;
 const byteView=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
@@ -313,7 +323,7 @@ function applyEditorPrefs(){
  m.style.setProperty('--film-height',film+'px');m.style.setProperty('--side-size',side+'px');m.style.setProperty('--side-height',Math.round(side*55/65)+'px');
  m.style.setProperty('--editor-button-padding',Math.round(Math.max(3,Math.min(7,film/25)))+'px');m.style.setProperty('--scene-gap',Math.round(Math.max(4,Math.min(12,film/18)))+'px')
 }
-let captureDates=new Map(),dateScanning=false,captureEpoch=0,editorDrag=false,deferredDateRender=false,sideDrag=null;
+let captureDates=new Map(),dateScanning=false,captureEpoch=0,editorDrag=false,deferredDateRender=false,deferredSourceTimeline=false,sideDrag=null;
 const captureFormat=new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'short',timeZone:'UTC'});
 function captureLabel(m){if(!captureDates.has(m.id))return 'Aufnahmedatum wird gelesen …';let c=captureDates.get(m.id);return c&&Number.isFinite(c.date)?(c.estimated?'≈ ':'')+captureFormat.format(new Date(c.date)):'Kein Aufnahmedatum'}
 function fileOrder(a,b){return (Number(a.date)||0)-(Number(b.date)||0)||a.name.localeCompare(b.name,undefined,{numeric:true})}
@@ -329,12 +339,12 @@ function updateStatus(){let list=media.filter(m=>m.tab===tab),status=list.length
 }
 function persistCaptureIndex(){if(!db||resetting)return;try{db.transaction('data','readwrite').objectStore('data').put({version:CAPTURE_CACHE_VERSION,items:[...captureDates]},'captureIndex')}catch{}}
 async function scanCaptureDates(){
- if(dateScanning||resetting||active)return;let todo=media.filter(m=>!captureDates.has(m.id));if(!todo.length)return;
+ if(dateScanning||resetting||importing||loadingProject||active)return;let todo=media.filter(m=>!captureDates.has(m.id));if(!todo.length)return;
  dateScanning=true;let epoch=captureEpoch,count=0;
- try{for(let m of todo){if(epoch!==captureEpoch||resetting||active)break;
-   let info=null;try{info=await readCaptureDate(m.blob,m.video)}catch{}if(epoch!==captureEpoch||resetting||!get(m.id))break;
+ try{for(let m of todo){if(epoch!==captureEpoch||resetting||importing||loadingProject||active)break;
+   let info=null;try{info=await readCaptureDate(m.blob,m.video)}catch{}if(epoch!==captureEpoch||resetting||importing||loadingProject||!get(m.id))break;
    captureDates.set(m.id,info||null);if(++count%20===0){persistCaptureIndex();updateStatus();await new Promise(resolve=>setTimeout(resolve,0))}
- }}finally{dateScanning=false;if(epoch===captureEpoch&&!resetting){persistCaptureIndex();if(!active){if(editorDrag)deferredDateRender=true;else renderLibrary()}}if(!resetting&&!active&&media.some(m=>!captureDates.has(m.id)))setTimeout(scanCaptureDates,0)}
+ }}finally{dateScanning=false;if(epoch===captureEpoch&&!resetting&&!importing&&!loadingProject){persistCaptureIndex();if(!active){if(editorDrag)deferredDateRender=true;else renderLibrary()}}if(!resetting&&!importing&&!loadingProject&&!active&&media.some(m=>!captureDates.has(m.id)))setTimeout(scanCaptureDates,0)}
 }
 function button(t,fn){let b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;return b}
 function persist(){if(!db)return;try{let tx=db.transaction('data','readwrite');tx.objectStore('data').put({scenes,style},'project');tx.onerror=()=>{$('status').textContent='Speichern fehlgeschlagen – bitte exportieren'}}catch(e){$('status').textContent=e.message}}
@@ -342,13 +352,13 @@ function disposePreviews(root){root.querySelectorAll('.video-thumb').forEach(box
 function setDrag(e,payload,effect){editorDrag=true;e.dataTransfer.effectAllowed=effect;let data=JSON.stringify(payload);try{e.dataTransfer.setData('application/x-photostream',data)}catch{}e.dataTransfer.setData('text/plain',data)}
 function renderLibrary(){
  for(let k of ['cam','phone'])$(k).classList.toggle('active',tab===k);let lib=$('library');disposePreviews(lib);lib.replaceChildren();
- let used=new Set(scenes.flatMap(s=>[s.main,...s.side])),list=libraryList();updateStatus();
+ let used=new Set(scenes.flatMap(s=>[s.main,...s.side])),list=libraryList();updateStatus();updateFolderUI();
  for(let m of list){let t=document.createElement('div');t.className='tile'+(selected.has(m.id)?' selected':'');t.draggable=true;t.dataset.id=m.id;
   t.ondragstart=e=>setDrag(e,{ids:selected.has(m.id)?orderedSelection():[m.id]},'copy');
   t.onclick=()=>{selected.has(m.id)?selected.delete(m.id):selected.add(m.id);t.classList.toggle('selected',selected.has(m.id));updateStatus()};
   t.append(preview(m.id));let n=document.createElement('small');n.textContent=m.name;t.append(n);
   let c=captureDates.get(m.id);if($('sort').value==='capture'){let d=document.createElement('small');d.className='capture-date'+(!c||c.estimated?' uncertain':'');d.textContent=captureLabel(m);d.title=c?.source||'Im Medium ist kein verlässliches Aufnahmedatum vorhanden.';t.append(d)}
-  t.title=m.name+'\n'+captureLabel(m)+(c?' · '+c.source:'');
+  t.title=m.name+'\n'+captureLabel(m)+(c?' · '+c.source:'');markSource(t,m.id);
   if(used.has(m.id)){let u=document.createElement('span');u.className='used';u.textContent='✓';t.append(u)}lib.append(t)
  }
 }
@@ -361,10 +371,10 @@ function renderTimeline(){
  let tl=$('timeline');disposePreviews(tl);tl.replaceChildren();scenes.forEach((s,i)=>{
   tl.append(insertSlot(i));let r=document.createElement('div');r.className='scene'+(i===current?' selected':'');r.dataset.index=i;r.onclick=()=>selectScene(i);r.draggable=true;r.ondragstart=e=>{if(e.target===r)setDrag(e,{move:i},'move')};
   drop(r,d=>{if(Number.isInteger(d.move)&&d.move>=0&&d.move<scenes.length){let a=scenes.splice(d.move,1)[0];if(a){scenes.splice(i,0,a);current=i;changed()}}else insert(d.ids,i)});
-  let left=document.createElement('div');left.className='scene-media';left.append(preview(s.main));let tools=document.createElement('div');tools.className='tools';
+  let left=document.createElement('div');left.className='scene-media';left.append(preview(s.main));markSource(left,s.main);let tools=document.createElement('div');tools.className='tools';
   for(let [t,fn] of [['↑',()=>move(i,-1)],['↓',()=>move(i,1)],['✕',()=>{scenes.splice(i,1);current=Math.min(current,scenes.length-1);changed()}]])tools.append(button(t,e=>{e.stopPropagation();fn()}));left.append(tools);r.append(left);
   let right=document.createElement('div');right.className='drop';right.textContent='↳ Side Story';drop(right,d=>{if(d.ids)addSide(d.ids,i)},true);let side=document.createElement('div');side.className='side';
-  s.side.forEach((id,j)=>{let m=document.createElement('div');m.className='mini';m.append(preview(id));if(get(id)?.video)m.append(soundControl(s,id));bindSideDrag(m,i,j);
+  s.side.forEach((id,j)=>{let m=document.createElement('div');m.className='mini';m.append(preview(id));markSource(m,id);if(get(id)?.video)m.append(soundControl(s,id));bindSideDrag(m,i,j);
    let actions=document.createElement('div');actions.className='side-actions';
    let prev=button('←',e=>{e.stopPropagation();moveSide(i,j,-1)}),next=button('→',e=>{e.stopPropagation();moveSide(i,j,1)}),remove=button('×',e=>{e.stopPropagation();s.side.splice(j,1);changed()});
    prev.title='Eine Position nach links';prev.setAttribute('aria-label',prev.title);prev.disabled=j===0;
@@ -398,20 +408,246 @@ function bindSideDrag(el,sceneIndex,itemIndex){
  el.ondrop=e=>{if(!sideDrag)return;let source=sideDrag,slot=itemIndex+(after(e)?1:0);e.preventDefault();e.stopPropagation();finishEditorDrag();if(source.sceneIndex===sceneIndex)reorderSide(sceneIndex,source.itemIndex,slot)}
 }
 function clearDropHighlights(){document.querySelectorAll('.drag-over,.side-dragging,.side-drop-before,.side-drop-after').forEach(x=>x.classList.remove('drag-over','side-dragging','side-drop-before','side-drop-after'))}
-function finishEditorDrag(){editorDrag=false;sideDrag=null;clearDropHighlights();if(deferredDateRender){deferredDateRender=false;renderLibrary()}}
+function finishEditorDrag(){editorDrag=false;sideDrag=null;clearDropHighlights();if(deferredDateRender){deferredDateRender=false;renderLibrary()}if(deferredSourceTimeline){deferredSourceTimeline=false;let pane=$('timelineScroll'),top=pane.scrollTop;renderTimeline();pane.scrollTop=top}}
 function drop(el,fn,highlight=false){
  el.ondragover=e=>{e.preventDefault();e.stopPropagation();if(sideDrag){e.dataTransfer.dropEffect='none';return}e.dataTransfer.dropEffect=e.dataTransfer.effectAllowed==='move'?'move':'copy';if(highlight)el.classList.add('drag-over')};
  el.ondragenter=e=>{e.preventDefault();e.stopPropagation();if(!sideDrag&&highlight)el.classList.add('drag-over')};
  el.ondragleave=e=>{if(!e.relatedTarget||!el.contains(e.relatedTarget))el.classList.remove('drag-over')};
- el.ondrop=e=>{e.preventDefault();e.stopPropagation();editorDrag=false;sideDrag=null;clearDropHighlights();try{let data=e.dataTransfer.getData('application/x-photostream')||e.dataTransfer.getData('text/plain');if(data)fn(JSON.parse(data))}catch{}if(deferredDateRender){deferredDateRender=false;renderLibrary()}}
+ el.ondrop=e=>{e.preventDefault();e.stopPropagation();editorDrag=false;sideDrag=null;clearDropHighlights();try{let data=e.dataTransfer.getData('application/x-photostream')||e.dataTransfer.getData('text/plain');if(data)fn(JSON.parse(data))}catch{}if(deferredDateRender){deferredDateRender=false;renderLibrary()}if(deferredSourceTimeline){deferredSourceTimeline=false;let pane=$('timelineScroll'),top=pane.scrollTop;renderTimeline();pane.scrollTop=top}}
 }
 document.addEventListener('dragend',finishEditorDrag);
 drop($('end'),d=>dropAt(d,scenes.length),true);$('end').onclick=()=>insertSelected(scenes.length);
 let tabScroll={cam:0,phone:0};for(let k of ['cam','phone'])$(k).onclick=()=>{if(tab===k)return;tabScroll[tab]=$('libraryScroll').scrollTop;tab=k;selected.clear();renderLibrary();$('libraryScroll').scrollTop=tabScroll[tab]};
 $('sort').onchange=()=>{editorPrefs.sort=$('sort').value;saveEditorPrefs();renderLibrary();$('libraryScroll').scrollTop=0;scanCaptureDates()};
 for(let k of ['librarySize','filmSize'])$(k).oninput=e=>{editorPrefs[k]=Number(e.target.value);applyEditorPrefs();saveEditorPrefs()};
-$('files').onclick=()=>$('pick').click();$('folder').onclick=()=>$('dir').click();$('addMain').onclick=()=>insertSelected(current<0?scenes.length:current+1);$('addSide').onclick=()=>addSide(orderedSelection(),current);
-let importing=false,resetting=false;async function importFiles(files){if(importing||resetting)return;importing=true;$('reset').disabled=true;try{let target=tab;for(let f of files){if(!/\.(jpe?g|heic|heif|png|webp|mov|mp4|m4v)$/i.test(f.name)&&! /^(image|video)\//.test(f.type))continue;let m={id:uid(),name:f.name,date:f.lastModified,tab:target,video:/^video\//.test(f.type)||/\.(mov|mp4|m4v)$/i.test(f.name),blob:f};media.push(m);if(db){try{let tx=db.transaction('media','readwrite');tx.objectStore('media').put(m);await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=no;tx.onabort=no})}catch{ $('status').textContent='Speicherlimit erreicht';alert('Lokales Speicherlimit erreicht. Bitte Projekt exportieren.');break}}}render()}finally{importing=false;$('reset').disabled=false;scanCaptureDates()}}for(let k of ['pick','dir'])$(k).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};for(let k of ['bg','border','bw','sw','speed','advance'])$(k).oninput=e=>{style[k]=e.target.type==='range'?Number(e.target.value):e.target.value;persist()};$('settings').onclick=()=>{for(let k in style)if($(k))$(k).value=style[k];$('style').showModal()};$('closeStyle').onclick=()=>$('style').close();
+$('files').onclick=()=>$('pick').click();$('addMain').onclick=()=>insertSelected(current<0?scenes.length:current+1);$('addSide').onclick=()=>addSide(orderedSelection(),current);
+// Local source folders and media storage. The linked folders are read-only.
+let importing=false,resetting=false,loadingProject=false,folderPicking=false,projectPicking=false,pollingFolders=false,readyForMedia=false;
+let folderLinks={cam:null,phone:null},folderHandles={cam:null,phone:null},folderNotes={cam:'',phone:''},folderPickerIntent=null,folderManualFallback={cam:false,phone:false},sourceMissingIndex=new Map();
+const folderClock=new Intl.DateTimeFormat('de-DE',{dateStyle:'short',timeStyle:'medium'});
+const folderPickerSupported=()=>typeof window.showDirectoryPicker==='function';
+const folderMode=(target)=>folderHandles[target]?'Automatisch · 10 s':'Manuell';
+const mediaSupported=f=>f&&(/\.(jpe?g|heic|heif|png|webp|mov|mp4|m4v)$/i.test(f.name)||/^(image|video)\//.test(f.type||''));
+const fileIsVideo=f=>/^video\//.test(f.type||'')||/\.(mov|mp4|m4v)$/i.test(f.name);
+const usedMediaIds=()=>new Set(scenes.flatMap(s=>[s.main,...s.side]));
+function sourceEntries(link){return new Map(link?.entries||[])}
+function sourceMissing(link){return new Map(link?.missing||[])}
+function rebuildSourceIndex(){sourceMissingIndex=new Map();for(let key of ['cam','phone'])for(let [id,reason] of sourceMissing(folderLinks[key]))sourceMissingIndex.set(id,reason)}
+function sourceMarker(id){let reason=sourceMissingIndex.get(id);if(!reason)return null;let b=document.createElement('span');b.className='source-notice';b.textContent=reason==='replaced'?'Im Ordner ersetzt':'Im Ordner gelöscht';b.title=b.textContent+' – lokale Kopie und Vortragszuordnung bleiben erhalten.';return b}
+function markSource(parent,id){let b=sourceMarker(id);if(b)parent.append(b)}
+function updateFolderUI(){
+ let link=folderLinks[tab],name=$('folderName'),meta=$('folderMeta'),note=$('folderNote');
+ name.textContent=link?link.name:'Kein Ordner verknüpft';name.title=link?.name||'';
+ meta.textContent=link?(folderMode(tab)+' · Zuletzt: '+(link.lastUpdated?folderClock.format(new Date(Number(link.lastUpdated))):'–')):'Ordner wählen oder einzelne Dateien hinzufügen.';
+ note.textContent=folderNotes[tab]||'';note.title=note.textContent;note.hidden=!folderNotes[tab];
+ $('refreshFolder').title=link?(folderHandles[tab]?'Verknüpften Ordner jetzt prüfen':'Denselben Ordner erneut auswählen und prüfen'):'Ordner auswählen';
+}
+function mediaWorkBlocked(){return !readyForMedia||importing||resetting||loadingProject||active||$('save').disabled||$('exportShow').disabled}
+let mediaControlStates=null;
+function beginMediaWork(){if(mediaWorkBlocked())return false;importing=true;
+ mediaControlStates=['reset','files','folder','refreshFolder','storage','save','load','exportShow'].map(id=>[id,$(id).disabled]);for(let [id] of mediaControlStates)$(id).disabled=true;
+ updateStorageStats();return true
+}
+function endMediaWork(){importing=false;for(let [id,state] of mediaControlStates||[])$(id).disabled=state;mediaControlStates=null;updateStorageStats();updateFolderUI();scanCaptureDates()}
+async function writeData(key,value){if(!db)return;await new Promise((ok,no)=>{try{let tx=db.transaction('data','readwrite');if(value==null)tx.objectStore('data').delete(key);else tx.objectStore('data').put(value,key);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Lokaler Speicher konnte nicht aktualisiert werden'))}catch(e){no(e)}})}
+function folderState(links=folderLinks){return {version:1,links}}
+async function persistFolderHandle(target,handle){
+ folderHandles[target]=handle||null;
+ try{await writeData('folderHandle-'+target,handle||null)}catch{folderNotes[target]='Ordnerzugriff gilt nur für diese Sitzung.'}
+}
+function contentKey(target,video,size){return target+'|'+(video?1:0)+'|'+size}
+function buildContentIndex(){let index=new Map();for(let m of media){if(!m.blob)continue;let key=contentKey(m.tab,m.video,m.blob.size);if(!index.has(key))index.set(key,[]);index.get(key).push(m)}return index}
+function addToContentIndex(index,m){let key=contentKey(m.tab,m.video,m.blob.size);if(!index.has(key))index.set(key,[]);index.get(key).push(m)}
+// Compare exact bytes, in bounded chunks (including large phone videos).
+async function identicalBlobs(a,b){
+ if(!a||!b||a.size!==b.size)return false;if(a===b)return true;
+ const chunk=2*1024*1024;
+ for(let p=0;p<a.size;p+=chunk){
+  let [x,y]=await Promise.all([a.slice(p,p+chunk).arrayBuffer(),b.slice(p,p+chunk).arrayBuffer()]);
+  if(x.byteLength!==y.byteLength)return false;let n=Math.floor(x.byteLength/4),u=new Uint32Array(x,0,n),v=new Uint32Array(y,0,n);
+  for(let i=0;i<n;i++)if(u[i]!==v[i])return false;
+  let xx=new Uint8Array(x),yy=new Uint8Array(y);for(let i=n*4;i<xx.length;i++)if(xx[i]!==yy[i])return false
+ }return true
+}
+async function existingIdentical(file,target,index,preferredId,used=usedMediaIds()){
+ let list=index.get(contentKey(target,fileIsVideo(file),file.size))||[];
+ // Prefer the existing folder binding or an already-used asset when legacy duplicates exist.
+ let candidates=[...list].sort((a,b)=>(b.id===preferredId)-(a.id===preferredId)||Number(used.has(b.id))-Number(used.has(a.id))||Number(b.name===file.name)-Number(a.name===file.name));
+ for(let m of candidates)if(await identicalBlobs(file,m.blob))return m;return null
+}
+async function storeNewMedia(file,target,index){
+ let m={id:uid(),name:file.name,date:file.lastModified,tab:target,video:fileIsVideo(file),blob:file};
+ if(db)await new Promise((ok,no)=>{try{let tx=db.transaction('media','readwrite');tx.objectStore('media').put(m);tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Lokaler Speicher ist voll'))}catch(e){no(e)}});
+ media.push(m);addToContentIndex(index,m);return m
+}
+function editorMediaRefresh(timelineChanged=false){if(active)return;if(editorDrag){deferredDateRender=true;if(timelineChanged)deferredSourceTimeline=true;return}let scroll=$('timelineScroll'),top=scroll.scrollTop;renderLibrary();if(timelineChanged){renderTimeline();scroll.scrollTop=top}}
+async function importFiles(files,target=tab){
+ if(!beginMediaWork())return;let added=0,skipped=0;
+ try{let index=buildContentIndex(),used=usedMediaIds();for(let f of files){if(!mediaSupported(f))continue;if(await existingIdentical(f,target,index,null,used)){skipped++;continue}await storeNewMedia(f,target,index);added++}
+  folderNotes[target]=added+' neu · '+skipped+' bereits vorhanden';editorMediaRefresh()
+ }catch(e){editorMediaRefresh();alert('Import nicht vollständig: '+(e.message||e)+' – bereits gespeicherte Medien bleiben erhalten.')}
+ finally{endMediaWork()}
+}
+function entryStamp(file,id){return {id,size:file.size,modified:Number(file.lastModified)||0}}
+function unchangedEntry(rec,file){return rec&&rec.size===file.size&&rec.modified===(Number(file.lastModified)||0)}
+async function walkDirectory(handle,prefix=''){
+ let out=[];for await(let [name,entry] of handle.entries()){
+  let path=prefix?prefix+'/'+name:name;
+  if(entry.kind==='directory')out.push(...await walkDirectory(entry,path));else if(entry.kind==='file'){
+   // File retrieval failure aborts the scan instead of falsely marking files as deleted.
+   let file=await entry.getFile();if(mediaSupported(file))out.push({path,file})
+  }
+ }return out
+}
+function sameFolderName(target,name){return !!folderLinks[target]&&folderLinks[target].name===name}
+async function sameHandle(target,handle){let old=folderHandles[target];if(old&&typeof old.isSameEntry==='function'){try{return await old.isSameEntry(handle)}catch{return false}}return sameFolderName(target,handle.name)}
+function replaceFolderOK(target,name,same){let old=folderLinks[target];return !old||same||confirm('Ordner „'+old.name+'“ durch „'+name+'“ ersetzen? Bereits importierte Medien und der Vortrag bleiben erhalten.')}
+async function syncFolder(target,name,readFiles,{same=false,handle=null,user=false}={}){
+ if(!replaceFolderOK(target,name,same)||!beginMediaWork())return false;
+ let previous=same?folderLinks[target]:null,added=0,reused=0,unchanged=0,ignoredCount=0,changedMarker=false,contentChanged=false;
+ folderNotes[target]='Ordner wird geprüft …';updateFolderUI();
+ try{
+  // Read the complete listing first. Only a successful complete scan can mark a file missing.
+  let files=await readFiles(),old=sourceEntries(previous),next=new Map(),index=buildContentIndex(),used=usedMediaIds();
+  let priorMissing=sourceMissing(previous);let preferredMissing=new Set(priorMissing.keys());
+  for(let {path,file} of files){if(!mediaSupported(file))continue;let rec=old.get(path);
+   if(unchangedEntry(rec,file)&&(rec.ignored||get(rec.id))){next.set(path,rec);if(rec.ignored)ignoredCount++;else unchanged++;continue}
+   let candidates=index.get(contentKey(target,fileIsVideo(file),file.size))||[],preferred=rec?.id||candidates.find(m=>preferredMissing.has(m.id))?.id;
+   let m=await existingIdentical(file,target,index,preferred,used);
+   if(!m){m=await storeNewMedia(file,target,index);added++}else reused++;
+   next.set(path,entryStamp(file,m.id));contentChanged=true;
+  }
+  let missing=new Map(priorMissing),present=new Set([...next.values()].filter(r=>r.id&&!r.ignored).map(r=>r.id));
+  for(let [path,rec] of old)if(rec.id&&!rec.ignored&&!present.has(rec.id)&&get(rec.id))missing.set(rec.id,next.has(path)?'replaced':'deleted');
+  for(let id of present)missing.delete(id);
+  for(let id of [...missing.keys()])if(!get(id))missing.delete(id);
+  changedMarker=!same||JSON.stringify([...missing])!==JSON.stringify([...priorMissing]);
+  let link={name,lastUpdated:Date.now(),entries:[...next],missing:[...missing]};
+  let links={...folderLinks,[target]:link};
+  await writeData('folderLinks',folderState(links));folderLinks=links;rebuildSourceIndex();
+  folderNotes[target]=(added?'+'+added+' neu · '+(reused+unchanged)+' bereits vorhanden':reused?'Keine neuen · '+(reused+unchanged)+' bereits vorhanden':'Ordner aktuell')+(ignoredCount?' · '+ignoredCount+' ausgeblendet':'');
+  if(folderHandles[target]!==handle)await persistFolderHandle(target,handle);
+  if(added||contentChanged||changedMarker)editorMediaRefresh(changedMarker);
+  return true
+ }catch(e){folderNotes[target]='Nicht aktualisiert – '+(e.message||'Ordner nicht erreichbar');if(added)editorMediaRefresh();if(user)alert('Ordner konnte nicht vollständig aktualisiert werden. Es wurden keine Dateien als gelöscht gekennzeichnet.\n'+(e.message||e));return false}
+ finally{endMediaWork()}
+}
+function manualFolder(target,refresh=false){if(mediaWorkBlocked())return;folderPickerIntent={target,refresh};$('dir').click()}
+async function chooseFolder(target){
+ if(mediaWorkBlocked()||folderPicking)return;
+ if(!folderPickerSupported()||folderManualFallback[target]){manualFolder(target,false);return}
+ folderPicking=true;
+ try{
+  let handle=await window.showDirectoryPicker({id:'photostream-'+target,mode:'read'}),same=await sameHandle(target,handle);
+  await syncFolder(target,handle.name,()=>walkDirectory(handle),{same,handle,user:true})
+ }catch(e){if(e.name!=='AbortError'){folderManualFallback[target]=true;folderNotes[target]='Direkter Ordnerzugriff nicht verfügbar – bitte Ordner erneut wählen.';updateFolderUI();manualFolder(target,false)}}
+ finally{folderPicking=false}
+}
+async function refreshFolder(target,user=true){
+ if(mediaWorkBlocked()||folderPicking)return;
+ let handle=folderHandles[target],link=folderLinks[target];
+ if(!handle){if(user){if(!link&&folderPickerSupported())await chooseFolder(target);else manualFolder(target,true)}return}
+ folderPicking=true;
+ try{
+  let permission=await handle.queryPermission({mode:'read'});
+  if(permission!=='granted'&&user)permission=await handle.requestPermission({mode:'read'});
+  if(permission!=='granted'){folderNotes[target]='Ordnerzugriff erneuern (↻).';updateFolderUI();return}
+  await syncFolder(target,handle.name,()=>walkDirectory(handle),{same:true,handle,user})
+ }catch(e){folderNotes[target]='Ordner nicht erreichbar – erneut wählen.';updateFolderUI();if(user)alert('Bitte wähle den Quellordner erneut.')}
+ finally{folderPicking=false}
+}
+async function pollFolders(){
+ if(pollingFolders||folderPicking||projectPicking||mediaWorkBlocked()||editorDrag||document.hidden||document.querySelector('dialog[open]'))return;
+ pollingFolders=true;try{for(let target of ['cam','phone'])if(folderHandles[target]&&!mediaWorkBlocked()&&!editorDrag&&!document.hidden)await refreshFolder(target,false)}
+ finally{pollingFolders=false}
+}
+$('dir').onchange=async e=>{
+ let files=[...e.target.files],intent=folderPickerIntent||{target:tab,refresh:false};folderPickerIntent=null;e.target.value='';
+ if(!files.length)return;
+ let path=files.find(f=>f.webkitRelativePath)?.webkitRelativePath,root=path?.split('/')[0];if(!root){await importFiles(files,intent.target);return}
+ let entries=files.map(file=>({path:file.webkitRelativePath?.split('/').slice(1).join('/')||file.name,file}));
+ await syncFolder(intent.target,root,async()=>entries,{same:sameFolderName(intent.target,root),handle:null,user:true})
+};
+$('dir').oncancel=()=>{folderPickerIntent=null};
+$('pick').onchange=e=>{let files=[...e.target.files],target=tab;e.target.value='';importFiles(files,target)};
+$('folder').onclick=()=>chooseFolder(tab);$('refreshFolder').onclick=()=>refreshFolder(tab,true);
+
+// Manual storage maintenance: no original file is ever deleted.
+function humanBytes(bytes){if(bytes<1024)return bytes+' B';let units=['KB','MB','GB','TB'],n=bytes/1024,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toLocaleString('de-DE',{maximumFractionDigits:2})+' '+units[i]}
+function updateStorageStats(){
+ let used=usedMediaIds(),unused=media.filter(m=>!used.has(m.id)),bytes=media.reduce((n,m)=>n+(m.blob?.size||0),0),unusedBytes=unused.reduce((n,m)=>n+(m.blob?.size||0),0),ignored=['cam','phone'].reduce((n,t)=>n+[...sourceEntries(folderLinks[t]).values()].filter(r=>r.ignored).length,0);
+ $('storageTotal').textContent=String(media.length);$('storageUsed').textContent=String(media.length-unused.length);$('storageUnused').textContent=String(unused.length);$('storageBytes').textContent=humanBytes(bytes);$('storageUnusedBytes').textContent=humanBytes(unusedBytes);$('storageIgnored').textContent=String(ignored);
+ $('cleanDuplicates').disabled=importing||!media.length;$('cleanUnused').disabled=importing||!unused.length;$('restoreIgnored').disabled=importing||!ignored;$('closeStorage').disabled=importing;
+}
+function groupSoundConflict(group){
+ if(!group[0]?.video)return false;let ids=new Set(group.map(m=>m.id));
+ return scenes.some(s=>new Set(s.side.filter(id=>ids.has(id)).map(id=>soundFor(s,id))).size>1)
+}
+async function duplicatePlan(){
+ let index=buildContentIndex(),used=usedMediaIds(),linked=new Set(['cam','phone'].flatMap(t=>[...sourceEntries(folderLinks[t]).values()].map(r=>r.id))),remap=new Map(),conflicts=0,groups=0,checked=0;
+ for(let bucket of index.values()){if(bucket.length<2)continue;
+  let groupsForSize=[];
+  for(let m of bucket){let found=null;for(let group of groupsForSize)if(await identicalBlobs(group[0].blob,m.blob)){found=group;break}if(found)found.push(m);else groupsForSize.push([m]);checked++;if(checked%20===0)$('storageMessage').textContent='Prüfe identische Dateien … '+checked+' Medien verglichen';}
+  for(let group of groupsForSize){if(group.length<2)continue;if(groupSoundConflict(group)){conflicts+=group.length-1;continue}
+   group.sort((a,b)=>Number(used.has(b.id))-Number(used.has(a.id))||Number(linked.has(b.id))-Number(linked.has(a.id)));
+   let keep=group[0];for(let m of group.slice(1))remap.set(m.id,keep.id);groups++;
+  }
+ }return {remap,conflicts,groups}
+}
+function remapProjectScenes(remap){
+ return scenes.map(s=>{let main=remap.get(s.main)||s.main,side=s.side.map(id=>remap.get(id)||id);
+  if(main===s.main&&side.every((id,i)=>id===s.side[i]))return s;
+  let next={...s,main,side};if(s.videoSound||s.side.some(id=>remap.has(id)&&get(id)?.video)){let levels={...s.videoSound};for(let id of s.side)if(get(id)?.video)levels[remap.get(id)||id]=String(soundFor(s,id));for(let id of remap.keys())delete levels[id];next.videoSound=levels}return next
+ })
+}
+function remapFolderLinks(remap,removed){
+ let links={...folderLinks};
+ for(let target of ['cam','phone'])if(links[target]){
+  let entries=sourceEntries(links[target]),missing=new Map();
+  for(let [path,rec] of entries){if(remap.has(rec.id))entries.set(path,{...rec,id:remap.get(rec.id)});else if(removed.has(rec.id))entries.set(path,{...rec,id:null,ignored:true})}
+  let present=new Set([...entries.values()].filter(rec=>rec.id&&!rec.ignored).map(rec=>rec.id));
+  for(let [id,reason] of sourceMissing(links[target])){let dest=remap.get(id)||id;if(!present.has(dest)&&(!removed.has(id)||remap.has(id)))missing.set(dest,reason)}
+  links[target]={...links[target],entries:[...entries],missing:[...missing]}
+ }return links
+}
+async function commitCleanup(removed,remap=new Map()){
+ let nextScenes=remapProjectScenes(remap),nextLinks=remapFolderLinks(remap,removed),nextCapture=new Map(captureDates);
+ for(let [from,to] of remap)if(!nextCapture.has(to)&&nextCapture.has(from))nextCapture.set(to,nextCapture.get(from));
+ for(let id of removed)nextCapture.delete(id);
+ // Abort any in-flight metadata scan and update the database together, before changing the editor.
+ captureEpoch++;
+ if(db)await new Promise((ok,no)=>{try{let tx=db.transaction(['data','media'],'readwrite'),data=tx.objectStore('data'),store=tx.objectStore('media');
+  for(let id of removed)store.delete(id);data.put({scenes:nextScenes,style},'project');data.put(folderState(nextLinks),'folderLinks');data.put({version:CAPTURE_CACHE_VERSION,items:[...nextCapture]},'captureIndex');
+  tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Bereinigung konnte nicht gespeichert werden'))
+ }catch(e){no(e)}});
+ for(let id of removed){if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.delete(id);videoThumbs.delete(id)}
+ let nextSelected=new Set([...selected].map(id=>remap.get(id)||id).filter(id=>!removed.has(id)));
+ media=media.filter(m=>!removed.has(m.id));scenes=nextScenes;folderLinks=nextLinks;captureDates=nextCapture;selected=nextSelected;rebuildSourceIndex();editorMediaRefresh(true)
+}
+$('storage').onclick=()=>{if(mediaWorkBlocked())return;updateStorageStats();$('storageMessage').textContent='';$('storageDialog').showModal()};
+$('closeStorage').onclick=()=>{if(!importing)$('storageDialog').close()};$('storageDialog').oncancel=e=>{if(importing)e.preventDefault()};
+$('cleanDuplicates').onclick=async()=>{
+ if(!beginMediaWork())return;let message=$('storageMessage');message.textContent='Prüfe den Dateiinhalt …';
+ try{let {remap,conflicts}=await duplicatePlan(),removed=new Set(remap.keys());if(!removed.size){message.textContent=conflicts?'Keine sicher zusammenführbaren Duplikate. '+conflicts+' wegen unterschiedlicher Videotöne behalten.':'Keine identischen Duplikate gefunden.';return}
+  let bytes=media.filter(m=>removed.has(m.id)).reduce((n,m)=>n+m.blob.size,0);
+  if(!confirm(removed.size+' identische Kopien ('+humanBytes(bytes)+') aus PhotoStream entfernen und ihre Vortragszuordnungen zusammenführen? Originaldateien bleiben erhalten.')){message.textContent='Bereinigung abgebrochen.';return}
+  await commitCleanup(removed,remap);message.textContent=removed.size+' Duplikate bereinigt · '+humanBytes(bytes)+' Mediendaten entfernt.'+(conflicts?' '+conflicts+' wegen unterschiedlicher Videotöne behalten.':'')
+ }catch(e){message.textContent='Bereinigung fehlgeschlagen: '+(e.message||e)}finally{endMediaWork()}
+};
+$('cleanUnused').onclick=async()=>{
+ let used=usedMediaIds(),unused=media.filter(m=>!used.has(m.id)),bytes=unused.reduce((n,m)=>n+m.blob.size,0);if(!unused.length||!beginMediaWork())return;
+ try{if(!confirm(unused.length+' nicht im Vortrag verwendete Medien ('+humanBytes(bytes)+') aus PhotoStream entfernen? Unveränderte Dateien in verknüpften Ordnern werden beim Aktualisieren nicht erneut importiert. Die Originaldateien bleiben erhalten.'))return;
+  await commitCleanup(new Set(unused.map(m=>m.id)));$('storageMessage').textContent=unused.length+' unbenutzte Medien entfernt · '+humanBytes(bytes)+' Mediendaten entfernt.'
+ }catch(e){$('storageMessage').textContent='Bereinigung fehlgeschlagen: '+(e.message||e)}finally{endMediaWork()}
+};
+$('restoreIgnored').onclick=async()=>{
+ if(!beginMediaWork())return;
+ try{let links={...folderLinks};for(let target of ['cam','phone'])if(links[target])links[target]={...links[target],entries:[...sourceEntries(links[target])].filter(([,rec])=>!rec.ignored)};
+  await writeData('folderLinks',folderState(links));folderLinks=links;rebuildSourceIndex();$('storageMessage').textContent='Entfernte Ordnerdateien werden beim nächsten Abgleich wieder eingelesen.'
+ }catch(e){$('storageMessage').textContent='Änderung fehlgeschlagen: '+(e.message||e)}finally{endMediaWork()}
+};
+
+for(let k of ['bg','border','bw','sw','speed','advance'])$(k).oninput=e=>{style[k]=e.target.type==='range'?Number(e.target.value):e.target.value;persist()};$('settings').onclick=()=>{for(let k in style)if($(k))$(k).value=style[k];$('style').showModal()};$('closeStyle').onclick=()=>$('style').close();
 function show(){clearStoryLayers();steps=[];scenes.forEach((s,i)=>{steps.push({i,ids:[]});if(s.side.length){if(s.collage){for(let j=0;j<s.side.length;j+=4)steps.push({i,ids:s.side.slice(j,j+4)})}else s.side.forEach(id=>steps.push({i,ids:[id]}));if(style.advance!=='next'||i===scenes.length-1)steps.push({i,ids:[]})}});pos=Math.max(0,steps.findIndex(s=>s.i===current));active=true;$('show').style.display='block';$('show').style.background=style.bg;draw(true);setupNav()}
 function setupNav(){let el=$('show');let reveal=()=>{el.classList.remove('nav-hidden');clearTimeout(el.navTimer);el.navTimer=setTimeout(()=>{if(active)el.classList.add('nav-hidden')},2500)};el.onpointermove=reveal;el.onpointerdown=reveal;el.onkeydown=reveal;reveal()}
 function draw(initial=false){
@@ -426,7 +662,7 @@ function draw(initial=false){
 }
 function step(d){let n=Math.max(0,Math.min(steps.length-1,pos+d));if(n!==pos){pos=n;draw()}}
 $('play').onclick=show;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('exit').onclick=()=>{active=false;cancelAnimationFrame($('show').anim);clearTimeout($('show').navTimer);$('show').lastStep=null;$('show').motion=null;$('show').style.display='none';$('track').querySelectorAll('video').forEach(v=>v.pause());clearStoryLayers();$('track').replaceChildren();pumpThumbs();renderLibrary();scanCaptureDates();if(document.fullscreenElement)document.exitFullscreen?.()};$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else if($('show').requestFullscreen)$('show').requestFullscreen().catch(()=>{});else alert('Vollbild wird von diesem Browser nicht unterstützt. Nutze die Home-Bildschirm-App.')};document.addEventListener('keydown',e=>{if(!active)return;if(e.key==='Escape')$('exit').click();else if(['ArrowDown','ArrowRight',' ','PageDown','ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)?-1:1)}});$('show').onclick=e=>{if(!e.target.closest('button,video'))step(1)};
-function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}function encode(blob){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)})}$('save').onclick=async()=>{let ids=new Set(scenes.flatMap(s=>[s.main,...s.side]));let chosen=media.filter(m=>ids.has(m.id));if(chosen.reduce((n,m)=>n+m.blob.size,0)>150e6&&!confirm('Großer Export: Safari könnte an Speichergrenzen stoßen. Fortfahren?'))return;try{$('save').disabled=true;let items=[];for(let m of chosen){let {blob,...rest}=m;items.push({...rest,data:await encode(blob)})}download(new Blob([JSON.stringify({version:1,scenes,style,media:items})],{type:'application/json'}),'PhotoStream-Projekt.json')}catch(e){alert('Export fehlgeschlagen: '+e.message)}finally{$('save').disabled=false}};$('load').onclick=()=>$('project').click();$('project').onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(p.version!==1||!Array.isArray(p.media)||!Array.isArray(p.scenes))throw Error('Ungültiges Projekt');if(!confirm('Aktuellen Hauptfilm ersetzen? Medienbibliothek bleibt erhalten.'))return;for(let m of p.media){let {data,...rest}=m;if(get(m.id))continue;let item={...rest,blob:await (await fetch(data)).blob()};media.push(item);if(db)db.transaction('media','readwrite').objectStore('media').put(item)}scenes=p.scenes;style={...style,...p.style};current=-1;changed();scanCaptureDates()}catch(err){alert(err.message)}e.target.value=''};async function init(){try{db=await new Promise((ok,no)=>{let r=indexedDB.open('photostream-web',1);r.onupgradeneeded=()=>{r.result.createObjectStore('media',{keyPath:'id'});r.result.createObjectStore('data')};r.onsuccess=()=>ok(r.result);r.onerror=no});let read=(store,key)=>new Promise((ok,no)=>{let s=db.transaction(store).objectStore(store),r=key?s.get(key):s.getAll();r.onsuccess=()=>ok(r.result);r.onerror=no});media=await read('media');let cache=await read('data','captureIndex');if(cache?.version===CAPTURE_CACHE_VERSION&&Array.isArray(cache.items))captureDates=new Map(cache.items);let p=await read('data','project');if(p){scenes=p.scenes;style={...style,...p.style}}}catch{db=null;alert('Browser-Speicher nicht verfügbar. Projekt vor dem Schließen exportieren.')}applyEditorPrefs();render();$('reset').disabled=false;scanCaptureDates();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}function encode(blob){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)})}$('save').onclick=async()=>{if(importing||resetting||loadingProject)return;let ids=new Set(scenes.flatMap(s=>[s.main,...s.side]));let chosen=media.filter(m=>ids.has(m.id));if(chosen.reduce((n,m)=>n+m.blob.size,0)>150e6&&!confirm('Großer Export: Safari könnte an Speichergrenzen stoßen. Fortfahren?'))return;try{$('save').disabled=true;let items=[];for(let m of chosen){let {blob,...rest}=m;items.push({...rest,data:await encode(blob)})}download(new Blob([JSON.stringify({version:1,scenes,style,media:items})],{type:'application/json'}),'PhotoStream-Projekt.json')}catch(e){alert('Export fehlgeschlagen: '+e.message)}finally{$('save').disabled=false}};$('load').onclick=()=>{if(mediaWorkBlocked())return;projectPicking=true;$('project').click()};$('project').oncancel=()=>{projectPicking=false};$('project').onchange=async e=>{projectPicking=false;if(importing||resetting||loadingProject){e.target.value='';alert('Bitte nach Abschluss der laufenden Aktualisierung erneut öffnen.');return}if(!e.target.files?.[0])return;loadingProject=true;try{let p=JSON.parse(await e.target.files[0].text());if(p.version!==1||!Array.isArray(p.media)||!Array.isArray(p.scenes))throw Error('Ungültiges Projekt');if(!confirm('Aktuellen Hauptfilm ersetzen? Medienbibliothek bleibt erhalten.'))return;for(let m of p.media){let {data,...rest}=m;if(get(m.id))continue;let item={...rest,blob:await (await fetch(data)).blob()};media.push(item);if(db)db.transaction('media','readwrite').objectStore('media').put(item)}scenes=p.scenes;style={...style,...p.style};current=-1;changed()}catch(err){alert(err.message)}finally{loadingProject=false;e.target.value='';scanCaptureDates()}};async function init(){try{db=await new Promise((ok,no)=>{let r=indexedDB.open('photostream-web',1);r.onupgradeneeded=()=>{r.result.createObjectStore('media',{keyPath:'id'});r.result.createObjectStore('data')};r.onsuccess=()=>ok(r.result);r.onerror=no});let read=(store,key)=>new Promise((ok,no)=>{let s=db.transaction(store).objectStore(store),r=key?s.get(key):s.getAll();r.onsuccess=()=>ok(r.result);r.onerror=no});media=await read('media');let cache=await read('data','captureIndex');if(cache?.version===CAPTURE_CACHE_VERSION&&Array.isArray(cache.items))captureDates=new Map(cache.items);let p=await read('data','project');if(p){scenes=p.scenes;style={...style,...p.style}}try{let stored=await read('data','folderLinks');if(stored?.version===1&&stored.links)folderLinks={cam:stored.links.cam||null,phone:stored.links.phone||null};if(folderPickerSupported())for(let target of ['cam','phone'])if(folderLinks[target]){try{folderHandles[target]=await read('data','folderHandle-'+target)||null}catch{}}rebuildSourceIndex()}catch{}}catch{db=null;alert('Browser-Speicher nicht verfügbar. Projekt vor dem Schließen exportieren.')}readyForMedia=true;applyEditorPrefs();render();$('reset').disabled=false;scanCaptureDates();setInterval(pollFolders,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollFolders()});if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 async function zipStore(files){
  const table=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i});
  const parts=[],central=[];let offset=0,cs=0;const enc=new TextEncoder();
@@ -481,6 +717,6 @@ $('exportGo').onclick=async()=>{
  $('exportDialog').close();
  }catch(e){alert('Export fehlgeschlagen: '+e.message)}finally{b.disabled=false;go.disabled=false;$('exportCancel').disabled=false;$('exportProgress').textContent=''}
 };
-$('reset').onclick=async()=>{if(importing||resetting||$('save').disabled||$('exportShow').disabled)return;if(!confirm('Neues Projekt starten? Hauptfilm, Side Stories, importierte Medien und Gestaltung werden aus PhotoStream gelöscht. Originaldateien bleiben erhalten. Bitte vorher bei Bedarf Projekt sichern.'))return;resetting=true;captureEpoch++;let b=$('reset');b.disabled=true;let controls=[...document.querySelectorAll('header button, main button')].filter(x=>x!==b),states=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);try{if(db)await new Promise((ok,no)=>{let tx=db.transaction(['media','data'],'readwrite');tx.objectStore('media').clear();tx.objectStore('data').clear();tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Speicher konnte nicht gelöscht werden'))});$('track').replaceChildren();clearStoryLayers();for(let u of urls.values())URL.revokeObjectURL(u);urls.clear();videoThumbs.clear();thumbObserver?.disconnect();captureDates.clear();media=[];scenes=[];selected.clear();current=-1;tab='cam';style={bg:'#101010',border:'#eeeae1',bw:3,sw:29,speed:1,advance:'return'};steps=[];pos=0;tabScroll={cam:0,phone:0};$('libraryScroll').scrollTop=0;$('timelineScroll').scrollTop=0;}catch(e){alert('Zurücksetzen fehlgeschlagen: '+e.message)}finally{controls.forEach((x,i)=>x.disabled=states[i]);resetting=false;b.disabled=false;render();scanCaptureDates()}};
+$('reset').onclick=async()=>{if(importing||resetting||loadingProject||$('save').disabled||$('exportShow').disabled)return;if(!confirm('Neues Projekt starten? Hauptfilm, Side Stories, importierte Medien und Gestaltung werden aus PhotoStream gelöscht. Originaldateien bleiben erhalten. Bitte vorher bei Bedarf Projekt sichern.'))return;resetting=true;captureEpoch++;let b=$('reset');b.disabled=true;let controls=[...document.querySelectorAll('header button, main button')].filter(x=>x!==b),states=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);try{if(db)await new Promise((ok,no)=>{let tx=db.transaction(['media','data'],'readwrite');tx.objectStore('media').clear();tx.objectStore('data').clear();tx.oncomplete=ok;tx.onabort=tx.onerror=()=>no(tx.error||Error('Speicher konnte nicht gelöscht werden'))});$('track').replaceChildren();clearStoryLayers();for(let u of urls.values())URL.revokeObjectURL(u);urls.clear();videoThumbs.clear();thumbObserver?.disconnect();captureDates.clear();folderLinks={cam:null,phone:null};folderHandles={cam:null,phone:null};folderNotes={cam:'',phone:''};folderPickerIntent=null;folderManualFallback={cam:false,phone:false};rebuildSourceIndex();media=[];scenes=[];selected.clear();current=-1;tab='cam';style={bg:'#101010',border:'#eeeae1',bw:3,sw:29,speed:1,advance:'return'};steps=[];pos=0;tabScroll={cam:0,phone:0};$('libraryScroll').scrollTop=0;$('timelineScroll').scrollTop=0;}catch(e){alert('Zurücksetzen fehlgeschlagen: '+e.message)}finally{controls.forEach((x,i)=>x.disabled=states[i]);resetting=false;b.disabled=false;render();scanCaptureDates()}};
 init();
 </script></html>
